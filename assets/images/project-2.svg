@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Placeholder for the CareerPath AI project image">
+  <rect width="800" height="500" fill="#f5f5f5"/>
+  <g stroke="#e5e5e5" stroke-width="1">
+    <path d="M0 100H800M0 200H800M0 300H800M0 400H800M100 0V500M200 0V500M300 0V500M400 0V500M500 0V500M600 0V500M700 0V500"/>
+  </g>
+  <rect x="24" y="24" width="752" height="452" fill="none" stroke="#d4d4d4" stroke-width="2"/>
+  <text x="400" y="252" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#333333">CareerPath AI — project image</text>
+  <text x="400" y="292" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#777777">16:10 placeholder — replace with assets/images/project-2.jpg</text>
+</svg>

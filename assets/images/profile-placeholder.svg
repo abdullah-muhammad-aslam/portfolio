@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Placeholder for a portrait photo">
+  <rect width="800" height="1000" fill="#242424"/>
+  <rect x="32" y="32" width="736" height="936" fill="none" stroke="#3a3a3a" stroke-width="2"/>
+  <line x1="32" y1="32" x2="768" y2="968" stroke="#2e2e2e" stroke-width="2"/>
+  <line x1="768" y1="32" x2="32" y2="968" stroke="#2e2e2e" stroke-width="2"/>
+  <text x="400" y="495" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#e5e5e5">Your photo here</text>
+  <text x="400" y="540" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#9a9a9a">4:5 portrait — replace with assets/images/profile.jpg</text>
+</svg>

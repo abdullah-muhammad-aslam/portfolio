@@ -1,0 +1,4 @@
+# Private mail settings for the contact form. Never commit this file.
+mail-config.php
+.cloud-attachments/
+.freebuff/
