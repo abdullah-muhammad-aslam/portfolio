@@ -7,12 +7,12 @@
 
 /* ---------------------------------------------------------
    FORM ENDPOINT
-   "contact.php" is the small mail script next to index.html.
-   To use a form service instead (for example Formspree), put
-   its URL here, for example "https://formspree.io/f/xxxxxxxx".
+   FormSubmit's AJAX endpoint. It works on static hosts such
+   as Vercel, because the message is sent from the browser.
+   The address below is the inbox that receives the messages.
    An empty string shows the "form not connected" message.
    --------------------------------------------------------- */
-const FORM_ENDPOINT = "contact.php";
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/officalabdullahdev@gmail.com";
 
 /* ---------------------------------------------------------
    SITE CONFIG
@@ -340,6 +340,7 @@ function initBackToTop() {
 
 /* ---------- Contact form ---------- */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+const FORM_FIELDS = ["name", "email", "subject", "message"];
 
 function fieldValue(id) {
   const field = document.getElementById(id);
@@ -398,15 +399,14 @@ function setFormStatus(message, type) {
   if (type) status.classList.add("form-status--" + type);
 }
 
-function contactByEmailMessage() {
+/* Add the email address to a failure message when it is known. */
+function withEmailAddress(text) {
   const email = CONFIG.links.email;
   if (isUsable(email)) {
-    return "The form isn't connected yet. Please contact me by email at " + email + ".";
+    return text + " Please email me at " + email + ".";
   }
-  return "The form isn't connected yet. Please contact me by email.";
+  return text + " Please email me instead.";
 }
-
-const FORM_FIELDS = ["name", "email", "subject", "message"];
 
 function clearFieldErrors() {
   FORM_FIELDS.forEach(function (id) {
@@ -417,23 +417,32 @@ function clearFieldErrors() {
   });
 }
 
-/* Show the field errors the server returned. Returns the first invalid field. */
-function showFieldErrors(errors) {
-  let firstInvalid = null;
+/* The JSON body FormSubmit expects. */
+function buildPayload() {
+  const subject = fieldValue("subject");
+  const honey = document.getElementById("_honey");
 
-  Object.keys(errors).forEach(function (key) {
-    if (FORM_FIELDS.indexOf(key) === -1) return;
+  return {
+    name: fieldValue("name"),
+    email: fieldValue("email"),
+    subject: subject,
+    message: fieldValue("message"),
+    _subject: "Portfolio message: " + subject,
+    _template: "table",
+    _honey: honey ? honey.value : ""
+  };
+}
 
-    const field = document.getElementById(key);
-    const error = document.getElementById(key + "-error");
-    if (!field || !error) return;
+/* FormSubmit sends "success": "false" with an HTTP 200 status,
+   so compare the string, never the truthiness of the field. */
+function isConfirmedSuccess(response, data) {
+  if (!response.ok || !data) return false;
+  return data.success === true || data.success === "true";
+}
 
-    field.setAttribute("aria-invalid", "true");
-    error.textContent = errors[key];
-    if (!firstInvalid) firstInvalid = field;
-  });
-
-  return firstInvalid;
+/* A new form asks the owner to activate it by email. Nothing was sent. */
+function needsActivation(data) {
+  return !!data && typeof data.message === "string" && /activat/i.test(data.message);
 }
 
 function initForm() {
@@ -475,7 +484,7 @@ function initForm() {
     }
 
     if (!isUsable(FORM_ENDPOINT)) {
-      setFormStatus(contactByEmailMessage(), "error");
+      setFormStatus(withEmailAddress("The form isn't connected yet."), "error");
       return;
     }
 
@@ -489,8 +498,11 @@ function initForm() {
     try {
       const response = await fetch(FORM_ENDPOINT, {
         method: "POST",
-        body: new FormData(form),
-        headers: { Accept: "application/json" }
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(buildPayload())
       });
 
       let data = null;
@@ -500,27 +512,24 @@ function initForm() {
         data = null;
       }
 
-      if (response.ok && data && data.ok) {
+      if (isConfirmedSuccess(response, data)) {
         form.reset();
         clearFieldErrors();
+        setFormStatus("Your message was sent. Thank you — I will reply soon.", "success");
+      } else if (needsActivation(data)) {
         setFormStatus(
-          data.message || "Your message was sent. Thank you — I will reply soon.",
-          "success"
+          withEmailAddress("The form is not active yet, so your message was not sent."),
+          "error"
         );
-      } else if (response.status === 422 && data && data.errors) {
-        const firstServerInvalid = showFieldErrors(data.errors);
-        setFormStatus(data.message || "Please check the fields and try again.", "error");
-        if (firstServerInvalid) firstServerInvalid.focus();
       } else {
         setFormStatus(
-          (data && data.message) ||
-            "The message could not be sent. Please try again, or contact me by email.",
+          withEmailAddress("The message could not be sent. Please try again."),
           "error"
         );
       }
     } catch (error) {
       setFormStatus(
-        "The message could not be sent. Please check your connection, try again, or contact me by email.",
+        withEmailAddress("The message could not be sent. Please check your connection and try again."),
         "error"
       );
     } finally {

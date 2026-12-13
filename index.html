@@ -448,11 +448,16 @@
         <h2 class="section-title" id="contact-title">Contact</h2>
         <p class="contact__intro">Have an internship, job opportunity or project in mind? Send me a message.</p>
 
-        <form class="contact__form" id="contact-form" action="contact.php" method="post" novalidate>
-          <!-- Hidden check for bots. People never see or tab to it. -->
+        <!-- The action is the no-JavaScript fallback. With JavaScript the message
+             goes to FormSubmit's AJAX URL from js/script.js. -->
+        <form class="contact__form" id="contact-form" action="https://formsubmit.co/officalabdullahdev@gmail.com" method="post" novalidate>
+          <input type="hidden" name="_subject" value="Portfolio message">
+          <input type="hidden" name="_template" value="table">
+
+          <!-- Hidden spam trap for FormSubmit. People never see or tab to it. -->
           <div class="field field--trap" aria-hidden="true">
-            <label class="field__label" for="website">Website</label>
-            <input class="field__input" type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+            <label class="field__label" for="_honey">Leave this field empty</label>
+            <input class="field__input" type="text" id="_honey" name="_honey" tabindex="-1" autocomplete="off">
           </div>
 
           <div class="field">
